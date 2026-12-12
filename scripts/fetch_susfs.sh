@@ -21,6 +21,7 @@ set -euo pipefail
 OUT="${1:?用法: fetch_susfs.sh <输出目录> [--ref <branch-or-commit>]}"
 shift || true
 REF="gki-android14-6.1"
+EXPECT_COMMIT=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --ref) REF="$2"; shift 2 ;;
@@ -29,7 +30,6 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-EXPECT_COMMIT=""
 SUSFS_REPO="${SUSFS_REPO:-https://gitlab.com/simonpunk/susfs4ksu.git}"
 # 允许用 GitHub 镜像（本机 GitLab 偶尔慢）
 SUSFS_MIRROR="${SUSFS_MIRROR:-https://github.com/JackEblan/susfs4ksu.git}"
@@ -53,6 +53,15 @@ log "=== 拉取上游 SUSFS ($REF) ==="
 if timeout 120 git clone -q --depth 1 --branch "$REF" "$SUSFS_REPO" "$TMP_REPO" 2>/dev/null \
    || timeout 120 git clone -q --depth 1 --branch "$REF" "$SUSFS_MIRROR" "$TMP_REPO" 2>/dev/null; then
   SUSFS_COMMIT="$(git -C "$TMP_REPO" rev-parse HEAD)"
+  if [ -n "${EXPECT_COMMIT:-}" ] && [ "$SUSFS_COMMIT" != "$EXPECT_COMMIT" ]; then
+    log "分支已漂移到 $SUSFS_COMMIT，切换到固定 commit $EXPECT_COMMIT"
+    if ! git -C "$TMP_REPO" fetch -q --depth 1 origin "$EXPECT_COMMIT"; then
+      log "::error::无法 fetch 固定 commit $EXPECT_COMMIT"
+      exit 1
+    fi
+    git -C "$TMP_REPO" checkout -q --detach "$EXPECT_COMMIT"
+    SUSFS_COMMIT="$(git -C "$TMP_REPO" rev-parse HEAD)"
+  fi
   log "commit=$SUSFS_COMMIT"
   KP="$TMP_REPO/kernel_patches"
   cp "$KP/50_add_susfs_in_gki-android14-6.1.patch" "$OUT/susfs.patch"
