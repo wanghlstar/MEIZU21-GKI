@@ -1,0 +1,13 @@
+device=meizu21
+run=8
+gki_sha=0d89215310919593150f0ef047f9fd9902e02bc7
+finasu_ref=v2.0.6 (2021267c6a532ebe46354cfeb6211baf15919d13)
+hook_backend=inline
+manager_apk=FinaSU_v2.0.6_33434-release.apk
+manager_apk_sha256=7bdb0440d9b8cb01b915adc225c6eee0cf3f6d14545f090ac804bd2b4a2c8dad
+ksu_expected_size=0x02cc
+ksu_expected_hash=2d89b50aaf1db013c2b6738f973f48b62ea21a3a8d7216bfec3521065d448458
+clang_source=cache
+kernel_image_size=34433536
+kernel_image_sha256=b2275d359118936c74cddb2f52625d400132f7c65112991e8e2e8a30a87215db
+built_at=2026-12-18T15:52:22Z
